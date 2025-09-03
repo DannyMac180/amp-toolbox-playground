@@ -1,4 +1,4 @@
-# AMP Toolbox Playground
+# Amp Toolbox Playground
 
 A repository for setting up and managing Amp toolbox tools. This system allows users to describe tools they want to add to the Amp toolbox, and Amp will automatically set them up with proper configuration, documentation, and security considerations.
 
