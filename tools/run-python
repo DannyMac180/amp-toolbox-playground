@@ -1,0 +1,30 @@
+#!/usr/bin/env python3
+
+import os
+import sys
+
+action = os.environ.get('TOOLBOX_ACTION')
+
+if action == 'describe':
+    print('name: run-python')
+    print('description: Run Python tests in a project directory')
+    print('dir: string the target directory')
+elif action == 'execute':
+    input_data = sys.stdin.read().strip()
+    params = {}
+    
+    # Parse key-value pairs from stdin
+    for line in input_data.split('\n'):
+        if ':' in line:
+            key, value = line.split(': ', 1)
+            params[key] = value
+    
+    # Tool implementation goes here
+    
+    import subprocess
+    target_dir = params.get('dir', '.')
+    result = subprocess.run(['python', '-m', 'pytest'], cwd=target_dir, capture_output=True, text=True)
+    print(result.stdout)
+    if result.stderr:
+        print(result.stderr, file=sys.stderr)
+

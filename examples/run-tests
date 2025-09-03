@@ -1,0 +1,51 @@
+#!/usr/bin/env node
+
+const action = process.env.TOOLBOX_ACTION;
+
+if (action === 'describe') {
+    process.stdout.write([
+        'name: run-tests',
+        'description: Run tests in a project workspace with proper output formatting',
+        'dir: string the workspace directory to run tests in'
+    ].join('\n'));
+} else if (action === 'execute') {
+    const input = require('fs').readFileSync(0, 'utf-8').trim();
+    const params = {};
+    
+    // Parse key-value pairs from stdin
+    input.split('\n').forEach(line => {
+        const [key, ...valueParts] = line.split(': ');
+        if (key && valueParts.length > 0) {
+            params[key] = valueParts.join(': ');
+        }
+    });
+    
+    const dir = params.dir || '.';
+    const { spawnSync } = require('child_process');
+    
+    // Try different test runners based on what's available
+    const testCommands = [
+        ['npm', 'test'],
+        ['yarn', 'test'],
+        ['pnpm', 'test'],
+        ['python', '-m', 'pytest'],
+        ['cargo', 'test']
+    ];
+    
+    for (const cmd of testCommands) {
+        const result = spawnSync(cmd[0], cmd.slice(1), {
+            cwd: dir,
+            stdio: 'inherit',
+            encoding: 'utf8'
+        });
+        
+        if (result.error && result.error.code === 'ENOENT') {
+            continue; // Command not found, try next
+        }
+        
+        process.exit(result.status || 0);
+    }
+    
+    console.error('No suitable test runner found');
+    process.exit(1);
+}

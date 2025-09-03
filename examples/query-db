@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+
+import os
+import sys
+import json
+
+action = os.environ.get('TOOLBOX_ACTION')
+
+if action == 'describe':
+    print('name: query-db')
+    print('description: Query a development database with SQL commands')
+    print('query: string the SQL query to execute')
+    print('database: string the database connection string or name')
+elif action == 'execute':
+    input_data = sys.stdin.read().strip()
+    params = {}
+    
+    # Parse key-value pairs from stdin
+    for line in input_data.split('\n'):
+        if ':' in line:
+            key, value = line.split(': ', 1)
+            params[key] = value
+    
+    query = params.get('query', 'SELECT 1')
+    database = params.get('database', 'sqlite:///:memory:')
+    
+    try:
+        # This is a basic example - in practice you'd use proper database drivers
+        print(f"Executing query: {query}")
+        print(f"Database: {database}")
+        
+        # Mock result for demonstration
+        print("Query executed successfully")
+        print("Results: [Mock data - implement actual database connection]")
+        
+    except Exception as e:
+        print(f"Error: {e}", file=sys.stderr)
+        sys.exit(1)
